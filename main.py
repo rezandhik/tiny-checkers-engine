@@ -5,7 +5,7 @@ A=lambda x:((x&E&K)<<4|(x&O&K)<<5)&M
 B=lambda x:((x&E&I)<<3|(x&O&I)<<4)&M
 C=lambda x:(x&E&K)>>4|(x&O&K)>>3
 D=lambda x:(x&E&I)>>5|(x&O&I)>>4
-S=(A,B,C,D);j=int.bit_count;N=0;L=0;R=18e6;t={};y=[0]*16
+S=(A,B,C,D);j=int.bit_count;N=0;L=0;R=18e6;t={};y=[0]*16;H=[0]*1024
 def J(g,U,T,k,p,C,o,w):
  e=~(U|T|g)&M;f=0
  for d in ((0,1,2,3) if w else (0,1) if k else (2,3)):
@@ -39,7 +39,7 @@ def G(U,T,K,k,c=0):
  z2(n,(0,1) if k else (2,3));z2(K,(0,1,2,3))
  return o
 def P(p,C,U,T,K,Y,k):
- f=p[0];t=p[-1];a=1<<f;b=1<<t;w=K&a
+ a=1<<p[0];b=1<<p[-1];w=K&a
  c=(not w) and b&(15<<28 if k else 15)
  return T^C,(U^a)|b,(Y&~C),(K&~a)|(b if w or c else 0),not k
 def W(x,u):
@@ -68,17 +68,17 @@ def Q(U,T,K,Y,k,a,b,p):
    a=s
    if a>=b:return b
  return a
-class X(Exception):pass
+X=Exception
 def e(U,T,K,Y,k,d,a,b,p):
  global N
  N+=1
  if N>L:raise X
  q=(U,T,K,Y,k);o=t.get(q)
- if o and o[0]>=d and (o[1]==0 or (o[1]==1 and o[2]>=b) or (o[1]==2 and o[2]<=a)):return o[2]
+ if o and o[0]>=d and (o[2]>=b if o[1]==1 else o[2]<=a if o[1]==2 else 1):return o[2]
  if d<=0:return Q(U,T,K,Y,k,a,b,p)
  m=G(U,T,K,k)
  if not m:return -99999+p
- m.sort(key=lambda v:((o is None or o[3] is None or v[0]!=o[3]),v[0]!=y[p],-j(v[1])))
+ m.sort(key=lambda v:((o is None or o[3] is None or v[0]!=o[3]),v[0]!=y[p],-j(v[1]),-H[v[0][0]<<5|v[0][-1]]))
  w=-99999;z=None;a0=a
  for q2,C in m:
   U2,T2,K2,Y2,k2=P(q2,C,U,T,K,Y,k)
@@ -87,9 +87,9 @@ def e(U,T,K,Y,k,d,a,b,p):
   if s>a:
    a=s
    if a>=b:break
- if a>=b:y[p]=z
+ if a>=b:y[p]=z;H[z[0]<<5|z[-1]]+=d
  if len(t)>2e5:t.clear()
- if abs(w)<90000:t[q]=(d,1 if w>=b else 2 if w<=a0 else 0,w,z)
+ if abs(w)<9e4:t[q]=(d,1 if w>=b else 2 if w<=a0 else 0,w,z)
  return w
 def Z(p,b):
  try:
@@ -103,15 +103,15 @@ def F(o,l):
   elif c=='B':B|=1<<i;K|=1<<i
   elif c=='w':W|=1<<i
   elif c=='W':W|=1<<i;K|=1<<i
- t=0 if p[1]=='b' else 1;k=t==0;U=B if k else W;T_=W if k else B;K2=K&U;Y2=K&T_
+ k=p[1]=='b';U=B if k else W;T_=W if k else B;K2=K&U;Y2=K&T_
  r=[]
  for v in l:
-  q=tuple(4*(int(v[i+1])-1)+(ord(v[i])-97)//2 for i in range(0,len(v),2));c=0
+  q=tuple(4*(int(v[i+1])-1)+(ord(v[i])-97)//2 for i in range(len(v))[::2]);c=0
   for a,b in zip(q,q[1:]):
    if abs(b-a)>5:c|=1<<(a+{9:4,7:3,-7:-4,-9:-5}[b-a]+(a//4&1))
   r.append((q,c))
  if len(r)==1:return l[0]
- L=min(50000,R//150)
+ L=min(5e4,R//150)
  b=r[0];w=0
  for d in range(1,13):
   N=0
